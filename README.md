@@ -1,6 +1,6 @@
 # Casus
 
-What happens if a witness never replies, the two builders disagree, or a connection drops halfway through a delivery? Casus exercises those failures and checks the recovery. It is one of five independent experiments in [infrastructure for cooperation](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md).
+What happens if a witness never replies, the two builders disagree, or a connection drops halfway through a delivery? Casus exercises those failures and checks the recovery. It exercises two Tier 1 tools, Testis and Portus, alongside the experiments Tessera and Forma. See the [infrastructure for cooperation roadmap](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md).
 
 ## Start small
 
