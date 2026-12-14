@@ -1,0 +1,99 @@
+name: Cooperation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      artifact: ${{ steps.build.outputs.artifact }}
+      recipe: ${{ steps.build.outputs.recipe }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: casus
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/tessera
+          ref: 9d9ad27680f13972f0531201bcce1993c49b061c
+          path: tessera
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/forma
+          ref: 4461a9cebe4dde73c673a50e8c430de0080c0103
+          path: forma
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/testis
+          ref: f13a07c1ed8f383642bf24058ff8538d99a5266a
+          path: testis
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/portus
+          ref: d19858142837a3d6642da867da43d9caca36a84f
+          path: portus
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/legatus
+          ref: 4dfe1f0053b5663127a3aa162aff7b2d2eabc12f
+          path: legatus
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: forma/go.mod
+          cache: false
+      - name: Exercise all five experiments and load the reports in Legatus
+        id: build
+        run: |
+          set -euo pipefail
+          out="$(mktemp -d)"
+          for project in tessera forma portus testis casus legatus; do
+            (cd "$project" && go build -o "$out/$project" "./cmd/$project")
+          done
+          python3 casus/scripts/cooperate.py --bin-dir "$out" \
+            --source forma/examples/digest/main.go --reports "$out/reports"
+          "$out/legatus" render -strict -dir "$out/reports" -out "$out/dashboard.html"
+          jq -er '.result | "artifact=\(.artifact_sha256)\nrecipe=\(.recipe_sha256)"' \
+            "$out/reports/forma.json" >> "$GITHUB_OUTPUT"
+
+  rebuild:
+    needs: drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: WillBeebe/forma
+          ref: 4461a9cebe4dde73c673a50e8c430de0080c0103
+          path: forma
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: forma/go.mod
+          cache: false
+      - name: Rebuild on a fresh runner and compare both digests
+        working-directory: forma
+        env:
+          EXPECTED_RECIPE: ${{ needs.drill.outputs.recipe }}
+          EXPECTED_ARTIFACT: ${{ needs.drill.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          out="$(mktemp -d)"
+          go build -o "$out/forma" ./cmd/forma
+          "$out/forma" plan --source examples/digest/main.go --out "$out/recipe"
+          test "$(sha256sum "$out/recipe" | cut -d ' ' -f1)" = "$EXPECTED_RECIPE"
+          "$out/forma" build --source examples/digest/main.go --recipe "$out/recipe" --out "$out/digest"
+          test "$(sha256sum "$out/digest" | cut -d ' ' -f1)" = "$EXPECTED_ARTIFACT"
