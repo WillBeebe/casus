@@ -13,18 +13,19 @@ This standalone demo uses a temporary file, a simulated worker and public fixtur
 
 ## Run the five-project exercise
 
-Use Go 1.26 or later, Python 3.11 or later, and a Linux or macOS host. Start with sibling checkouts of [Tessera](https://github.com/WillBeebe/tessera), [Forma](https://github.com/WillBeebe/forma), [Testis](https://github.com/WillBeebe/testis), [Portus](https://github.com/WillBeebe/portus) and Casus. The [cooperation workflow](.github/workflows/cooperation.yml) records the tested companion revisions. Review those projects before running local code.
+Use Go 1.26 or later, Python 3.11 or later, and a Linux or macOS host. Start with sibling checkouts of [Testis](https://github.com/WillBeebe/testis) (includes Tessera and Forma), [Portus](https://github.com/WillBeebe/portus) and Casus. The [cooperation workflow](.github/workflows/cooperation.yml) records the tested companion revisions. Review those projects before running local code.
 
 From the parent directory, run the following commands. Go may need to download dependencies on the first build.
 
 ```bash
 set -eu
 out=$(mktemp -d)
-for project in tessera forma testis portus casus; do
+go -C testis build -o "$out/" ./cmd/tessera ./cmd/forma ./cmd/testis
+for project in portus casus; do
   (cd "$project" && go build -o "$out/$project" "./cmd/$project")
 done
 python3 casus/scripts/cooperate.py --bin-dir "$out" \
-  --source forma/examples/digest/main.go --reports "$out/reports"
+  --source testis/forma/examples/digest/main.go --reports "$out/reports"
 ```
 
 The [exercise](scripts/cooperate.py) starts real processes from the supplied tools directory. It uses temporary keys, local files and two fresh build caches. The output binary is never executed. A full run can take several minutes.

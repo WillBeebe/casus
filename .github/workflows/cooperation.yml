@@ -23,20 +23,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          repository: WillBeebe/tessera
-          ref: 9d9ad27680f13972f0531201bcce1993c49b061c
-          path: tessera
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          repository: WillBeebe/forma
-          ref: 4461a9cebe4dde73c673a50e8c430de0080c0103
-          path: forma
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
           repository: WillBeebe/testis
-          ref: f13a07c1ed8f383642bf24058ff8538d99a5266a
+          ref: a7be5b86d00f0499fb01b9afec79e68d957191bf
           path: testis
           persist-credentials: false
       - uses: actions/checkout@v6
@@ -53,18 +41,19 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@v6
         with:
-          go-version-file: forma/go.mod
+          go-version-file: testis/go.mod
           cache: false
       - name: Exercise all five experiments and load the reports in Legatus
         id: build
         run: |
           set -euo pipefail
           out="$(mktemp -d)"
-          for project in tessera forma portus testis casus legatus; do
+          go -C testis build -o "$out/" ./cmd/tessera ./cmd/forma ./cmd/testis
+          for project in portus casus legatus; do
             (cd "$project" && go build -o "$out/$project" "./cmd/$project")
           done
           python3 casus/scripts/cooperate.py --bin-dir "$out" \
-            --source forma/examples/digest/main.go --reports "$out/reports"
+            --source testis/forma/examples/digest/main.go --reports "$out/reports"
           "$out/legatus" render -strict -dir "$out/reports" -out "$out/dashboard.html"
           jq -er '.result | "artifact=\(.artifact_sha256)\nrecipe=\(.recipe_sha256)"' \
             "$out/reports/forma.json" >> "$GITHUB_OUTPUT"
@@ -76,16 +65,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          repository: WillBeebe/forma
-          ref: 4461a9cebe4dde73c673a50e8c430de0080c0103
-          path: forma
+          repository: WillBeebe/testis
+          ref: a7be5b86d00f0499fb01b9afec79e68d957191bf
+          path: testis
           persist-credentials: false
       - uses: actions/setup-go@v6
         with:
-          go-version-file: forma/go.mod
+          go-version-file: testis/go.mod
           cache: false
       - name: Rebuild on a fresh runner and compare both digests
-        working-directory: forma
+        working-directory: testis
         env:
           EXPECTED_RECIPE: ${{ needs.drill.outputs.recipe }}
           EXPECTED_ARTIFACT: ${{ needs.drill.outputs.artifact }}
@@ -93,7 +82,7 @@ jobs:
           set -euo pipefail
           out="$(mktemp -d)"
           go build -o "$out/forma" ./cmd/forma
-          "$out/forma" plan --source examples/digest/main.go --out "$out/recipe"
+          "$out/forma" plan --source forma/examples/digest/main.go --out "$out/recipe"
           test "$(sha256sum "$out/recipe" | cut -d ' ' -f1)" = "$EXPECTED_RECIPE"
-          "$out/forma" build --source examples/digest/main.go --recipe "$out/recipe" --out "$out/digest"
+          "$out/forma" build --source forma/examples/digest/main.go --recipe "$out/recipe" --out "$out/digest"
           test "$(sha256sum "$out/digest" | cut -d ' ' -f1)" = "$EXPECTED_ARTIFACT"
