@@ -1,4 +1,20 @@
-# Casus
+<p align="center">
+  <img src="site/logo.svg" width="72" height="72" alt="Casus" />
+</p>
+
+<h1 align="center">Casus</h1>
+
+<p align="center">
+  <strong>Break the delivery on purpose.</strong><br />
+  Exercise a missing witness, a disagreement and an interrupted delivery with the real tools, and check each recovery against the expected outcome.
+</p>
+
+<p align="center">
+  <a href="site/agents.md">Agent Brief</a> ·
+  <a href="#start-small">Start Small</a> ·
+  <a href="#run-the-five-project-exercise">Five-Project Exercise</a> ·
+  <a href="https://catena.fyi">Catena</a>
+</p>
 
 What happens if a witness never replies, the two builders disagree, or a connection drops halfway through a delivery? Casus exercises those failures and checks the recovery. It exercises two Tier 1 tools, Testis and Portus, alongside the experiments Tessera and Forma. See the [infrastructure for cooperation roadmap](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md).
 
@@ -59,3 +75,7 @@ The local exercise has one administrator. In CI a separate runner builds the sam
 Use `go run ./cmd/casus check --observations FILE` to check an existing `casus/observations/v1` record. The script prints one such record on success. The checker also accepts the `result.observations` object from a Casus report. The accepted fields and their types are defined in [casus.go](casus.go). The checker refuses missing, repeated, unknown or malformed fields. It cannot authenticate the observer.
 
 The compiled CLI exits 0 on a passing record, or 1 for a failed check or invalid input. See the JSON status for `ok`, `attention` or `error`.
+
+## Website
+
+The static site for Casus lives in [site/](site/) and has no dependencies. Check it with `python3 site/build.py --check`, or run `python3 site/build.py` and serve `site/dist`. To deploy, set the Vercel root directory to `site`.
