@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Archived.** This repository is archived and no longer receives new development.
+> The five-project conformance harness (`cooperate.py` and `cooperation.yml`) has been rescued into **[catena/conformance](https://github.com/WillBeebe/catena/tree/main/conformance)**, and the build-reproduction tools (`testis`, `forma`, `tessera`) have been consolidated into **[catena-kit/speculum](https://github.com/WillBeebe/catena-kit/tree/main/speculum)**.
+> Historical Go module pins (`github.com/WillBeebe/casus`), fixtures, and source remain preserved read-only for reproducibility.
+
 <p align="center">
   <img src="site/logo.svg" width="72" height="72" alt="Casus" />
 </p>
